@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI PDF Analyst</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 700px;
+            margin: auto;
+            margin-top: 40px;
+        }
+        input, button {
+            margin-top: 10px;
+            padding: 10px;
+            width: 100%;
+        }
+        #answer-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h2>AI PDF Analyst</h2>
+
+<h3>1. Upload PDF</h3>
+<input type="file" id="pdfFile">
+<button onclick="uploadPDF()">Upload</button>
+
+<p><b>File ID:</b> <span id="fileId"></span></p>
+
+<h3>2. Ask Question</h3>
+<input type="text" id="questionInput" placeholder="Ask anything about the PDF">
+<button onclick="askQuestion()">Ask</button>
+
+<div id="answer-box"></div>
+
+<script>
+    let currentFileId = "";
+
+    async function uploadPDF() {
+        const fileInput = document.getElementById("pdfFile");
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert("Please select a PDF");
+            return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("http://127.0.0.1:8000/upload_pdf", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.file_id) {
+            currentFileId = data.file_id;
+            document.getElementById("fileId").innerText = currentFileId;
+            alert("PDF uploaded successfully!");
+        } else {
+            alert("Upload failed");
+        }
+    }
+
+    async function askQuestion() {
+        const q = document.getElementById("questionInput").value;
+
+        if (!currentFileId) {
+            alert("Upload PDF first!");
+            return;
+        }
+
+        const res = await fetch(
+            `http://127.0.0.1:8000/ask?file_id=${currentFileId}&question=${encodeURIComponent(q)}`,
+            { method: "POST" }
+        );
+
+        const data = await res.json();
+
+        document.getElementById("answer-box").innerText = data.answer || "Error";
+    }
+</script>
+
+</body>
+</html>

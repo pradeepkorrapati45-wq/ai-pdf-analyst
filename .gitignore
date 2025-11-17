@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Uploaded PDFs and indexes
+uploaded_pdfs/
+vector_stores/
+
+# VSCode
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
